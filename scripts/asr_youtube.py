@@ -229,7 +229,7 @@ def build_parser():
     parser.add_argument(
         "--keep-audio",
         action="store_true",
-        help="Keep the downloaded MP3 file next to the transcript",
+       help="Legacy option. MP3 is now always saved."
     )
 
     return parser
@@ -267,13 +267,13 @@ def main():
         )
         return 1
 
+    
     output_path = None
 
     try:
         with tempfile.TemporaryDirectory(
             prefix="asr-youtube-"
         ) as temp_dir:
-
             workdir = Path(temp_dir)
 
             # Step 1: Download audio.
@@ -293,29 +293,25 @@ def main():
                     f"{output_path.parent}"
                 )
 
-            # Step 3: Transcribe using the existing ASR command.
+            # Step 3: Save MP3 permanently before transcription.
+            saved_audio = output_path.with_suffix(".mp3")
+            shutil.copy2(audio_path, saved_audio)
+
+            print(f"Audio file saved: {saved_audio}")
+
+            # Step 4: Transcribe using the saved MP3.
             transcribe_audio(
-                audio_path=audio_path,
+                audio_path=saved_audio,
                 output_path=output_path,
                 timestamps=args.timestamps,
                 no_speakers=args.no_speakers,
             )
 
-            # Optional: preserve downloaded audio.
-            if args.keep_audio:
-                saved_audio = (
-                    output_path.parent / f"{audio_path.stem}.mp3"
-                )
-
-                shutil.copy2(audio_path, saved_audio)
-
-                print(f"Audio file saved: {saved_audio}")
-
         print("\n======================================")
         print(" YouTube transcription successful!")
         print("======================================")
-        print(f"Output: {output_path}")
-
+        print(f"Audio: {saved_audio}")
+        print(f"Text:  {output_path}")
         return 0
 
     except KeyboardInterrupt:
@@ -325,6 +321,7 @@ def main():
     except Exception as exc:
         print_error(str(exc))
         return 1
+
 
 
 if __name__ == "__main__":
