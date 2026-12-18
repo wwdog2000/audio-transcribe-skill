@@ -9,6 +9,7 @@ saves an MP3 copy, then transcribes it with the existing Alibaba Cloud ASR CLI.
 """
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,18 @@ def check_xhs_url(url):
         return parsed.scheme in ("http", "https") and host in XHS_HOSTS
     except Exception:
         return False
+
+def extract_xhs_url(text):
+    """Extract a supported Xiaohongshu URL from a share message."""
+    candidates = re.findall(r"https?://[^\s<>\"']+", text)
+
+    for url in candidates:
+        url = url.rstrip(".,，。！？!?;；:：)]}）】")
+
+        if check_xhs_url(url):
+            return url
+
+    return ""
 
 
 def print_error(message):
@@ -191,7 +204,7 @@ def build_parser():
 
 def main():
     args = build_parser().parse_args()
-    url = args.url.strip()
+    url = extract_xhs_url(args.url)
 
     if not check_xhs_url(url):
         print_error(
