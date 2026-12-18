@@ -8,6 +8,7 @@ set -euo pipefail
 # Supports:
 # 1. Local audio/video transcription
 # 2. YouTube audio transcription
+# 3. Xiaohongshu video transcription
 # ==========================================
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,6 +19,7 @@ SHARE_DIR="$HOME/.local/share/audio-transcribe-skill"
 
 SKILL_SOURCE="$PROJECT_ROOT/skills/audio-transcribe-cli-mcp/SKILL.md"
 YOUTUBE_SOURCE="$PROJECT_ROOT/scripts/asr_youtube.py"
+XHS_SOURCE="$PROJECT_ROOT/scripts/asr_xhs.py"
 
 SKILL_DIR_CLAUDE="$HOME/.claude/skills/audio-transcribe-cli-mcp"
 SKILL_DIR_AGENTS="$HOME/.agents/skills/audio-transcribe-cli-mcp"
@@ -32,7 +34,7 @@ echo ""
 # 1. Check Python
 # ------------------------------------------
 
-echo "[1/7] Checking Python..."
+echo "[1/8] Checking Python..."
 
 if ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then
     echo "[ERROR] Python 3 was not found."
@@ -57,7 +59,7 @@ echo "Python version: $PYTHON_VERSION"
 # ------------------------------------------
 
 echo ""
-echo "[2/7] Checking FFmpeg..."
+echo "[2/8] Checking FFmpeg..."
 
 if ! command -v ffmpeg >/dev/null 2>&1; then
     echo "[ERROR] FFmpeg was not found."
@@ -81,7 +83,7 @@ echo "ffprobe: OK"
 # ------------------------------------------
 
 echo ""
-echo "[3/7] Installing original ASR package..."
+echo "[3/8] Installing original ASR package..."
 
 "$PYTHON_BIN" -m pip install --upgrade audio-transcribe-cli-mcp
 
@@ -94,11 +96,11 @@ fi
 echo "Original ASR command: OK"
 
 # ------------------------------------------
-# 4. Install yt-dlp
+# 4. Check yt-dlp
 # ------------------------------------------
 
 echo ""
-echo "[4/7] Checking yt-dlp..."
+echo "[4/8] Checking yt-dlp..."
 
 if command -v yt-dlp >/dev/null 2>&1; then
     echo "yt-dlp is already installed."
@@ -124,11 +126,11 @@ fi
 echo "yt-dlp: OK"
 
 # ------------------------------------------
-# 5. Install YouTube transcription script
+# 5. Install YouTube transcription command
 # ------------------------------------------
 
 echo ""
-echo "[5/7] Installing YouTube transcription command..."
+echo "[5/8] Installing YouTube transcription command..."
 
 if [ ! -f "$YOUTUBE_SOURCE" ]; then
     echo "[ERROR] YouTube script was not found:"
@@ -140,12 +142,10 @@ mkdir -p "$LOCAL_BIN"
 mkdir -p "$SHARE_DIR"
 
 cp "$YOUTUBE_SOURCE" "$SHARE_DIR/asr_youtube.py"
-
 chmod +x "$SHARE_DIR/asr_youtube.py"
 
 cat > "$LOCAL_BIN/asr-youtube" <<'EOF'
 #!/usr/bin/env bash
-
 exec python3 "$HOME/.local/share/audio-transcribe-skill/asr_youtube.py" "$@"
 EOF
 
@@ -155,11 +155,37 @@ echo "YouTube script installed."
 echo "Command: asr-youtube"
 
 # ------------------------------------------
-# 6. Configure PATH
+# 6. Install Xiaohongshu transcription command
 # ------------------------------------------
 
 echo ""
-echo "[6/7] Configuring command PATH..."
+echo "[6/8] Installing Xiaohongshu transcription command..."
+
+if [ ! -f "$XHS_SOURCE" ]; then
+    echo "[ERROR] Xiaohongshu script was not found:"
+    echo "$XHS_SOURCE"
+    exit 1
+fi
+
+cp "$XHS_SOURCE" "$SHARE_DIR/asr_xhs.py"
+chmod +x "$SHARE_DIR/asr_xhs.py"
+
+cat > "$LOCAL_BIN/asr-xhs" <<'EOF'
+#!/usr/bin/env bash
+exec python3 "$HOME/.local/share/audio-transcribe-skill/asr_xhs.py" "$@"
+EOF
+
+chmod +x "$LOCAL_BIN/asr-xhs"
+
+echo "Xiaohongshu script installed."
+echo "Command: asr-xhs"
+
+# ------------------------------------------
+# 7. Configure PATH
+# ------------------------------------------
+
+echo ""
+echo "[7/8] Configuring command PATH..."
 
 SHELL_NAME="$(basename "${SHELL:-bash}")"
 
@@ -187,15 +213,14 @@ else
     echo "PATH configuration already exists."
 fi
 
-# Also update PATH for the current installation session.
 export PATH="$HOME/.local/bin:$PATH"
 
 # ------------------------------------------
-# 7. Install Skill instructions
+# 8. Install Skill instructions
 # ------------------------------------------
 
 echo ""
-echo "[7/7] Installing Skill instructions..."
+echo "[8/8] Installing Skill instructions..."
 
 if [ ! -f "$SKILL_SOURCE" ]; then
     echo "[ERROR] SKILL.md was not found:"
@@ -229,6 +254,8 @@ echo "  [OK] Original ASR CLI"
 echo "  [OK] yt-dlp"
 echo "  [OK] YouTube transcription script"
 echo "  [OK] asr-youtube command"
+echo "  [OK] Xiaohongshu transcription script"
+echo "  [OK] asr-xhs command"
 echo "  [OK] Skill instructions"
 
 echo ""
@@ -240,5 +267,6 @@ echo "Then test the following commands:"
 echo "  asr --help"
 echo "  yt-dlp --version"
 echo "  asr-youtube --help"
+echo "  asr-xhs --help"
 
 echo ""

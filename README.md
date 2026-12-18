@@ -8,11 +8,12 @@
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux-lightgrey)](https://github.com/wwdog2000/audio-transcribe-skill)
 [![ASR](https://img.shields.io/badge/ASR-Aliyun%20Bailian-orange)](https://bailian.console.aliyun.com/)
 [![YouTube](https://img.shields.io/badge/YouTube-Transcription-red)](https://www.youtube.com/)
+[![Xiaohongshu](https://img.shields.io/badge/Xiaohongshu-Transcription-pink)](https://www.xiaohongshu.com/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 A lightweight audio and video transcription tool for AI assistants such as Claude Code and Codex.
 
-Powered by Alibaba Cloud Bailian ASR, this project converts local audio/video files and YouTube videos into text. It supports speaker diarization, sentence-level timestamps, and TXT export.
+Powered by Alibaba Cloud Bailian ASR, this project converts local audio/video files, YouTube videos, and Xiaohongshu videos into text. It supports speaker diarization, sentence-level timestamps, and TXT export.
 
 Designed for beginners, this project provides an installation script and an easy-to-follow setup guide.
 
@@ -22,16 +23,17 @@ Designed for beginners, this project provides an installation script and an easy
 
 ## 一、项目简介
 
-**一款轻量级音视频转文字工具，支持本地音视频文件和 YouTube 视频转录。**
+**一款轻量级音视频转文字工具，支持本地音视频文件、YouTube 视频和小红书视频转录。**
 
 Audio Transcribe Skill 是一个面向 AI 助手的音视频转文字工具，适用于 Claude Code、Codex 等支持 Agent Skills 的 AI 工具。
 
 本项目基于阿里云百炼 ASR（Automatic Speech Recognition）服务，可以自动提取音频或视频中的语音内容，并转换成文字。
 
-目前支持两种转录方式：
+目前支持三种转录方式：
 
 - **本地音视频转录**：直接处理电脑中的音频或视频文件。
 - **YouTube 视频转录**：输入 YouTube 视频链接，自动下载音频并完成语音识别。
+- **小红书视频转录**：输入小红书分享链接，自动提取视频音频、保存 MP3，并完成语音识别。
 
 支持说话人区分、句级时间戳和 TXT 文件导出。
 
@@ -44,15 +46,16 @@ Audio Transcribe Skill 是一个面向 AI 助手的音视频转文字工具，�
 | 🎬 本地视频转文字 | 从本地视频文件中提取音轨并识别语音 |
 | 🎵 本地音频转文字 | 支持常见音频格式 |
 | ▶️ YouTube 转文字 | 输入 YouTube 链接，自动下载音频并转录 |
+| 📕 小红书转文字 | 输入小红书分享链接，下载并保存 MP3 音频，同时生成 TXT 文字稿 |
 | 🗣️ 说话人区分 | 自动区分不同说话人，默认开启 |
 | ⏱️ 时间戳 | 支持句级时间信息 |
 | 📄 文本导出 | 将识别结果保存为 TXT 文件 |
-| 🎧 音频保留 | 可选择保留下载的 YouTube 音频 |
+| 🎧 音频保留 | YouTube 和小红书下载的 MP3 均会保留 |
 | 🤖 AI 助手集成 | 支持 Claude Code、Codex 等 Agent Skills 环境 |
 
 ## 三、工作原理
 
-本项目采用两条处理流程，共用同一个 ASR 识别引擎。
+本项目采用三条处理流程，共用同一个 ASR 识别引擎。
 
 ### 1. 本地音视频转录
 
@@ -104,9 +107,37 @@ YouTube 视频链接
     TXT 文字稿
 ```
 
-两种方式均使用原有的 `audio-transcribe-cli-mcp` 识别引擎。
+### 3. 小红书视频转录
 
-YouTube 功能只是增加了音频下载和转录入口，没有替换原有 ASR 工具。
+```text
+小红书分享链接
+        │
+        ▼
+      yt-dlp
+        │
+        ▼
+    提取视频音频
+        │
+        ▼
+      FFmpeg
+        │
+        ▼
+   保存 MP3 音频
+        │
+        ▼
+    原有 asr 命令
+        │
+        ▼
+   Alibaba Cloud
+      Bailian ASR
+        │
+        ▼
+     TXT 文字稿
+```
+
+三种方式均使用原有的 `audio-transcribe-cli-mcp` 识别引擎。
+
+YouTube 和小红书功能只增加媒体下载与转录入口，没有替换原有 ASR 工具。
 
 ## 四、安装前的准备
 
@@ -120,7 +151,7 @@ YouTube 功能只是增加了音频下载和转录入口，没有替换原有 AS
 - 阿里云百炼 API Key
 - 网络连接
 
-YouTube 转录还需要 `yt-dlp`。安装脚本会自动检查并尝试安装该工具。
+YouTube 和小红书转录还需要 `yt-dlp`。安装脚本会自动检查并尝试安装该工具。
 
 ### 1. 检查 Python
 
@@ -195,8 +226,8 @@ bash install.sh
 2. 检查 FFmpeg 和 ffprobe。
 3. 安装或升级音视频转文字 CLI 工具。
 4. 检查并安装 yt-dlp。
-5. 安装 YouTube 转录脚本。
-6. 创建 `asr-youtube` 命令。
+5. 安装 YouTube 转录脚本并创建 `asr-youtube` 命令。
+6. 安装小红书转录脚本并创建 `asr-xhs` 命令。
 7. 配置必要的命令搜索路径。
 8. 将 Agent Skill 安装到 Claude Code 和 Codex 对应目录。
 
@@ -224,13 +255,19 @@ asr --help
 asr-youtube --help
 ```
 
+检查小红书转录命令：
+
+```bash
+asr-xhs --help
+```
+
 检查 yt-dlp：
 
 ```bash
 yt-dlp --version
 ```
 
-如果三项都能正常显示帮助信息或版本号，说明相关工具已经安装。
+如果以上命令都能正常显示帮助信息或版本号，说明相关工具已经安装。
 
 **注意：** 安装完成不代表 API Key 已经配置，也不代表已经完成真实视频转录。还需要进行后续测试。
 
@@ -342,9 +379,9 @@ fi
 
 - 不要将真实 API Key 写入公开 README 或代码。
 - 不要将包含 API Key 的配置文件上传到 GitHub。
-- 本地文件和 YouTube 下载的音频会通过阿里云百炼服务进行语音识别。
+- 本地文件以及从 YouTube、小红书下载的音频会通过阿里云百炼服务进行语音识别。
 - 处理私人或敏感录音前，请确认已获得必要授权。
-- 下载 YouTube 内容时，请遵守适用法律、平台条款和版权要求。
+- 下载 YouTube 或小红书内容时，请遵守适用法律、平台条款和版权要求。
 
 ## 七、开始使用
 
@@ -420,31 +457,24 @@ asr-youtube "https://www.youtube.com/watch?v=VIDEO_ID" \
 | 指定输出文件 | `--out "./result.txt"` |
 | 添加时间戳 | `--timestamps` |
 | 不区分说话人 | `--no-speakers` |
-| 保留下载音频 | `--keep-audio` |
+| MP3 音频 | 默认保留；`--keep-audio` 为兼容旧用法的参数 |
 | 查看所有参数 | `asr-youtube --help` |
 
 ### 8. 组合使用参数
 
-例如：转录 YouTube 视频、添加时间戳、保留下载音频，并指定文字稿路径。
+例如：转录 YouTube 视频、添加时间戳，并指定文字稿路径。
 
 ```bash
 asr-youtube "https://www.youtube.com/watch?v=VIDEO_ID" \
   --timestamps \
-  --keep-audio \
   --out "./youtube-transcript.txt"
 ```
 
 ### 9. 关于下载音频
 
-默认情况下，YouTube 视频下载的临时 MP3 会在转录结束后清理。
+YouTube 下载的 MP3 音频现在会默认保留在本地。
 
-如果需要保留音频文件，请添加：
-
-```bash
---keep-audio
-```
-
-这样可以在后续进行音频剪辑、复听或其他处理。
+`--keep-audio` 是为兼容旧用法而保留的参数；当前版本无需添加该参数即可保留 MP3。
 
 ### 10. 关于时间戳
 
@@ -452,7 +482,55 @@ asr-youtube "https://www.youtube.com/watch?v=VIDEO_ID" \
 
 但输出文件仍然是 TXT 文本文件，并非标准 `.srt` 字幕文件。
 
-### 11. macOS 初学者：如何快速输入本地文件路径？
+### 11. 小红书视频转文字
+
+输入小红书笔记分享链接，工具会下载视频音频、保存 MP3，并调用原有 `asr` 命令生成 TXT 文字稿。
+
+**基本使用：**
+
+```bash
+asr-xhs "https://www.xiaohongshu.com/discovery/item/NOTE_ID"
+```
+
+也可以使用小红书分享链接（包含分享参数的完整 URL）。
+
+**指定文字稿输出路径：**
+
+```bash
+asr-xhs "小红书分享链接" --out "./xhs-transcript.txt"
+```
+
+指定 `--out` 后，MP3 会保存为相同目录、相同文件名的 `.mp3` 文件。例如，文字稿为 `./xhs-transcript.txt` 时，音频保存为 `./xhs-transcript.mp3`。
+
+**常用参数：**
+
+| 使用需求 | 命令 |
+|---|---|
+| 基本转录 | `asr-xhs "小红书分享链接"` |
+| 指定文字稿路径 | `--out "./xhs-transcript.txt"` |
+| 添加句级时间戳 | `--timestamps` |
+| 不区分说话人 | `--no-speakers` |
+| 使用 Chrome 浏览器登录会话 | `--cookies-from-browser chrome` |
+| 查看所有参数 | `asr-xhs --help` |
+
+**需要登录或访问受限时：**
+
+如果笔记需要登录后才能访问，可以尝试读取本机浏览器的登录会话：
+
+```bash
+asr-xhs "小红书分享链接" --cookies-from-browser chrome
+```
+
+脚本还支持 `safari`、`firefox`、`edge`、`brave` 和 `chromium`。请使用自己已登录且有权访问该内容的浏览器。Cookie 和登录会话属于敏感信息，不要导出、分享或上传到 GitHub。
+
+**注意：**
+
+- 小红书的访问策略可能变化，部分笔记可能需要登录、无法下载或受到访问限制。
+- 是否能成功下载取决于笔记可访问性、账号权限、网络环境及平台策略。
+- MP3 默认保存在当前工作目录；转录结果默认以视频标题生成 TXT 文件名。
+- 即使后续语音识别失败，已下载的 MP3 也会保留，便于重新转录或检查。
+
+### 12. macOS 初学者：如何快速输入本地文件路径？
 
 不需要手动输入很长的文件路径。
 
@@ -508,6 +586,16 @@ https://www.youtube.com/watch?v=VIDEO_ID
 保留说话人区分，并添加时间戳。
 ```
 
+### 3. 小红书视频转录示例
+
+```text
+请转录这个小红书视频，并保留下载的 MP3 音频：
+
+小红书分享链接
+
+添加时间戳，并将文字稿保存为 xhs-transcript.txt。
+```
+
 AI 助手可以根据 Skill 中的说明，选择对应命令完成转录。
 
 如果 AI 助手没有立即识别到新安装的 Skill，可以尝试重启应用或重新加载技能。
@@ -556,7 +644,23 @@ echo "$PATH"
 
 确认 `~/.local/bin` 已经加入 PATH。
 
-### 3. 提示 `yt-dlp: command not found`
+### 3. 提示 `asr-xhs: command not found`
+
+重新进入项目目录，执行：
+
+```bash
+bash install.sh
+```
+
+然后检查：
+
+```bash
+asr-xhs --help
+```
+
+如果仍然找不到命令，检查 `~/.local/bin` 是否已加入 PATH。
+
+### 4. 提示 `yt-dlp: command not found`
 
 macOS 用户可以执行：
 
@@ -570,7 +674,7 @@ brew install yt-dlp
 yt-dlp --version
 ```
 
-### 4. 提示 `ffmpeg not found`
+### 5. 提示 `ffmpeg not found`
 
 macOS 用户可以执行：
 
@@ -585,7 +689,7 @@ ffmpeg -version
 ffprobe -version
 ```
 
-### 5. 提示 API Key 错误
+### 6. 提示 API Key 错误
 
 检查环境变量：
 
@@ -601,7 +705,7 @@ fi
 
 同时确认阿里云百炼 API Key 有效，并且相关服务已经开通。
 
-### 6. YouTube 视频下载失败
+### 7. YouTube 视频下载失败
 
 请检查：
 
@@ -612,13 +716,33 @@ fi
 - FFmpeg 是否已经安装。
 - 视频是否存在地区、年龄或访问权限限制。
 
-### 7. 说话人区分效果不理想
+### 8. 小红书视频下载失败
+
+请检查：
+
+- 小红书分享链接是否完整、有效。
+- 笔记是否可以通过当前账号正常访问。
+- 当前网络是否能够访问小红书。
+- `yt-dlp` 是否为较新版本。
+- FFmpeg 是否已经安装。
+
+如果笔记需要登录，可以尝试使用本机已登录的 Chrome 浏览器会话：
+
+```bash
+asr-xhs "小红书分享链接" --cookies-from-browser chrome
+```
+
+也可以将 `chrome` 替换为 `safari`、`firefox`、`edge`、`brave` 或 `chromium`。Cookie 和登录会话属于敏感信息，不要分享或上传。
+
+如果仍然无法下载，可能是平台访问策略、账号权限或笔记本身的限制。平台策略可能变化，工具不保证所有笔记都能下载。
+
+### 9. 说话人区分效果不理想
 
 如果音频中说话人音色接近，或者录音质量较差，可能影响区分效果。
 
 识别结果也可能存在标点或专有名词错误，建议将文字稿交给 AI 进一步校对。
 
-### 8. 识别失败或没有生成 TXT
+### 10. 识别失败或没有生成 TXT
 
 检查：
 
@@ -629,7 +753,7 @@ fi
 - 输入文件是否完整。
 - 输出目录是否具有写入权限。
 
-### 9. Deno JavaScript Runtime（YouTube 转写必需）
+### 11. Deno JavaScript Runtime（YouTube 转写必需）
 
 从 YouTube 下载视频音频时，`yt-dlp` 需要 JavaScript Runtime 来完成 YouTube 视频信息提取。
 
@@ -693,7 +817,7 @@ python3 -m pip install -U yt-dlp yt-dlp-ejs
 
 ---
 
-### 10. YouTube 下载失败及 HTTP 403 故障排查
+### 12. YouTube 下载失败及 HTTP 403 故障排查
 
 #### 1. 常见错误：HTTP Error 403: Forbidden
 
@@ -780,13 +904,15 @@ yt-dlp --cookies-from-browser chrome --simulate "YouTube视频链接"
 | 安装脚本 | 显示 `Installation completed!` |
 | ASR 命令 | `asr --help` 正常 |
 | YouTube 命令 | `asr-youtube --help` 正常 |
+| 小红书命令 | `asr-xhs --help` 正常 |
 | yt-dlp | 能显示版本信息 |
 | API Key | 显示 `API Key 已配置` |
 | 本地转录测试 | 成功生成 TXT 文件 |
 | YouTube 转录测试 | 成功生成 TXT 文件 |
+| 小红书转录测试 | 成功生成 MP3 和 TXT 文件 |
 | Skill 文件 | 找到 `SKILL.md` |
 
-建议先通过终端分别完成一次本地文件转录和 YouTube 转录测试，再使用 AI 助手调用。
+建议先通过终端分别完成一次本地文件、YouTube 和小红书转录测试，再使用 AI 助手调用。
 
 ## 十一、项目目录结构
 
@@ -799,7 +925,8 @@ audio-transcribe-skill/
 ├── LICENSE
 │
 ├── scripts/
-│   └── asr_youtube.py
+│   ├── asr_youtube.py
+│   └── asr_xhs.py
 │
 ├── skills/
 │   └── audio-transcribe-cli-mcp/
@@ -816,6 +943,7 @@ audio-transcribe-skill/
 | `README.md` | 项目说明和使用教程 |
 | `install.sh` | 一键安装脚本 |
 | `scripts/asr_youtube.py` | YouTube 下载与转录程序 |
+| `scripts/asr_xhs.py` | 小红书视频下载与转录程序 |
 | `SKILL.md` | AI 助手的技能说明文件 |
 | `.gitignore` | Git 忽略文件配置 |
 | `LICENSE` | 开源协议 |
@@ -846,16 +974,17 @@ https://pypi.org/project/audio-transcribe-cli-mcp/
 
 Audio Transcribe Skill is a lightweight audio and video transcription tool designed for AI assistants such as Claude Code and Codex.
 
-Powered by Alibaba Cloud Bailian ASR (Automatic Speech Recognition), it converts local audio/video files and YouTube videos into text.
+Powered by Alibaba Cloud Bailian ASR (Automatic Speech Recognition), it converts local audio/video files, YouTube videos, and Xiaohongshu videos into text.
 
 It supports speaker diarization, sentence-level timestamps, and TXT export.
 
 This project aims to make audio transcription accessible to beginners and easy to integrate into AI workflows.
 
-Two transcription workflows are supported:
+Three transcription workflows are supported:
 
 - **Local transcription:** Process audio and video files stored on your computer.
 - **YouTube transcription:** Provide a YouTube URL and automatically download and transcribe its audio.
+- **Xiaohongshu transcription:** Provide a Xiaohongshu share URL, download and retain its audio as MP3, and generate a TXT transcript.
 
 ## 2. Features
 
@@ -864,15 +993,16 @@ Two transcription workflows are supported:
 | 🎬 Local Video Transcription | Extract audio from local video files and transcribe speech |
 | 🎵 Local Audio Transcription | Transcribe common audio formats |
 | ▶️ YouTube Transcription | Download audio from YouTube URLs and transcribe it |
+| 📕 Xiaohongshu Transcription | Download audio from Xiaohongshu videos, keep the MP3, and generate a TXT transcript |
 | 🗣️ Speaker Diarization | Automatically distinguish speakers; enabled by default |
 | ⏱️ Timestamps | Support sentence-level timestamps |
 | 📄 TXT Export | Save transcription results as TXT files |
-| 🎧 Keep Downloaded Audio | Optionally retain downloaded YouTube audio |
+| 🎧 Keep Downloaded Audio | MP3 files downloaded from YouTube and Xiaohongshu are retained |
 | 🤖 AI Integration | Install as an Agent Skill for Claude Code and Codex |
 
 ## 3. How It Works
 
-The project provides two workflows using the same ASR engine.
+The project provides three workflows using the same ASR engine.
 
 ### Local Audio and Video
 
@@ -922,9 +1052,36 @@ YouTube Video URL
     TXT Transcript
 ```
 
-Both workflows use the existing `audio-transcribe-cli-mcp` recognition engine.
+### Xiaohongshu Videos
 
-YouTube support adds an audio download and transcription entry point without replacing the original ASR tool.
+```text
+Xiaohongshu Share URL
+        │
+        ▼
+      yt-dlp
+        │
+        ▼
+    Extract Audio
+        │
+        ▼
+      FFmpeg
+        │
+        ▼
+   Save MP3 Audio
+        │
+        ▼
+     Existing asr CLI
+        │
+        ▼
+  Alibaba Cloud Bailian ASR
+        │
+        ▼
+     TXT Transcript
+```
+
+All three workflows use the existing `audio-transcribe-cli-mcp` recognition engine.
+
+YouTube and Xiaohongshu support add media download and transcription entry points without replacing the original ASR tool.
 
 ## 4. Prerequisites
 
@@ -938,7 +1095,7 @@ Before installation, make sure you have:
 - An Alibaba Cloud Bailian API Key
 - Network access
 
-For YouTube transcription, `yt-dlp` is also required. The installer checks for and attempts to install it automatically.
+For YouTube and Xiaohongshu transcription, `yt-dlp` is also required. The installer checks for and attempts to install it automatically.
 
 ### 4.1 Check Python
 
@@ -1009,8 +1166,8 @@ The installer automatically:
 2. Checks whether FFmpeg and ffprobe are installed.
 3. Installs or upgrades the transcription CLI.
 4. Checks for and installs yt-dlp.
-5. Installs the YouTube transcription script.
-6. Creates the `asr-youtube` command.
+5. Installs the YouTube transcription script and creates the `asr-youtube` command.
+6. Installs the Xiaohongshu transcription script and creates the `asr-xhs` command.
 7. Configures the required command path.
 8. Copies the Agent Skill to the Claude Code and Codex skill directories.
 
@@ -1036,13 +1193,19 @@ Check the YouTube command:
 asr-youtube --help
 ```
 
+Check the Xiaohongshu command:
+
+```bash
+asr-xhs --help
+```
+
 Check yt-dlp:
 
 ```bash
 yt-dlp --version
 ```
 
-All three commands should display help information or version numbers.
+All commands should display help information or version numbers.
 
 **Important:** Successful installation does not mean your API Key is configured or that transcription has been tested. Complete the following setup and tests.
 
@@ -1152,9 +1315,9 @@ fi
 
 - Never publish your real API Key in a public repository.
 - Never upload configuration files containing API Keys to GitHub.
-- Local media and downloaded YouTube audio are sent to Alibaba Cloud Bailian for speech recognition.
+- Local media and audio downloaded from YouTube or Xiaohongshu are sent to Alibaba Cloud Bailian for speech recognition.
 - Obtain the necessary authorization before processing private or sensitive recordings.
-- Follow applicable laws, platform terms, and copyright requirements when downloading YouTube content.
+- Follow applicable laws, platform terms, and copyright requirements when downloading content from YouTube or Xiaohongshu.
 
 ## 7. Usage
 
@@ -1228,31 +1391,24 @@ asr-youtube "https://www.youtube.com/watch?v=VIDEO_ID" \
 | Specify output file | `--out "./result.txt"` |
 | Add timestamps | `--timestamps` |
 | Disable speaker diarization | `--no-speakers` |
-| Keep downloaded audio | `--keep-audio` |
+| MP3 audio | Retained by default; `--keep-audio` remains for backward compatibility |
 | Display all options | `asr-youtube --help` |
 
 ### 7.8 Combine Options
 
-For example, transcribe a YouTube video with timestamps, retain the downloaded audio, and specify the transcript path:
+For example, transcribe a YouTube video with timestamps and specify the transcript path:
 
 ```bash
 asr-youtube "https://www.youtube.com/watch?v=VIDEO_ID" \
   --timestamps \
-  --keep-audio \
   --out "./youtube-transcript.txt"
 ```
 
 ### 7.9 Downloaded Audio
 
-By default, temporary downloaded MP3 files are cleaned up after transcription.
+Downloaded YouTube MP3 audio is now retained locally by default.
 
-To keep a copy of the downloaded audio, add:
-
-```bash
---keep-audio
-```
-
-The audio can then be used for further editing, review, or processing.
+The `--keep-audio` option remains for backward compatibility; the current version keeps the MP3 without requiring this option.
 
 ### 7.10 Timestamps
 
@@ -1260,7 +1416,55 @@ The `--timestamps` option produces text with SRT-style time markers.
 
 The output remains a TXT file and is not a standard `.srt` subtitle file.
 
-### 7.11 Beginner Tip: Enter a File Path on macOS
+### 7.11 Xiaohongshu Video Transcription
+
+Provide a Xiaohongshu note share URL. The command downloads the video's audio, keeps an MP3 copy, and calls the existing `asr` command to generate a TXT transcript.
+
+**Basic usage:**
+
+```bash
+asr-xhs "https://www.xiaohongshu.com/explore/NOTE_ID"
+```
+
+You can also provide the complete Xiaohongshu share URL, including its share parameters.
+
+**Specify the transcript output path:**
+
+```bash
+asr-xhs "Xiaohongshu share URL" --out "./xhs-transcript.txt"
+```
+
+When `--out` is specified, the MP3 is saved in the same directory with the same filename and an `.mp3` extension. For example, `./xhs-transcript.txt` is paired with `./xhs-transcript.mp3`.
+
+**Common options:**
+
+| Task | Option |
+|---|---|
+| Basic transcription | `asr-xhs "Xiaohongshu share URL"` |
+| Specify transcript path | `--out "./xhs-transcript.txt"` |
+| Add sentence-level timestamps | `--timestamps` |
+| Disable speaker diarization | `--no-speakers` |
+| Use a Chrome browser session | `--cookies-from-browser chrome` |
+| Display all options | `asr-xhs --help` |
+
+**If login is required or access is restricted:**
+
+If a note can only be accessed after login, try using the session from a browser where you are already signed in:
+
+```bash
+asr-xhs "Xiaohongshu share URL" --cookies-from-browser chrome
+```
+
+The script also supports `safari`, `firefox`, `edge`, `brave`, and `chromium`. Use a browser account that is authorized to access the content. Browser cookies and login sessions are sensitive; do not export, share, or upload them to GitHub.
+
+**Notes:**
+
+- Xiaohongshu access policies may change. Some notes may require login, fail to download, or be restricted.
+- Download success depends on note accessibility, account permissions, network conditions, and platform policies.
+- The MP3 is saved in the current working directory by default; the TXT filename is based on the video title.
+- If speech recognition fails after downloading, the MP3 is retained so you can retry transcription or inspect the audio.
+
+### 7.12 Beginner Tip: Enter a File Path on macOS
 
 You do not need to type a long file path manually.
 
@@ -1315,6 +1519,16 @@ Please transcribe this YouTube video:
 https://www.youtube.com/watch?v=VIDEO_ID
 
 Keep speaker diarization enabled and include timestamps.
+```
+
+### 8.3 Xiaohongshu Example
+
+```text
+Please transcribe this Xiaohongshu video and keep the downloaded MP3:
+
+Xiaohongshu share URL
+
+Include timestamps and save the transcript as xhs-transcript.txt.
 ```
 
 The AI assistant can use the instructions in the Skill to select the appropriate command.
@@ -1410,7 +1624,23 @@ If it is not configured, repeat the API Key setup steps.
 
 Also verify that your API Key is valid and the required Alibaba Cloud Bailian service is enabled.
 
-### 9.6 YouTube Download Failure
+### 9.6 `asr-xhs: command not found`
+
+Run the installer again from the project directory:
+
+```bash
+bash install.sh
+```
+
+Then check:
+
+```bash
+asr-xhs --help
+```
+
+If the command is still unavailable, make sure `~/.local/bin` is included in PATH.
+
+### 9.7 YouTube Download Failure
 
 Check:
 
@@ -1421,13 +1651,33 @@ Check:
 - Whether FFmpeg is installed.
 - Whether the video has regional, age, or access restrictions.
 
-### 9.7 Speaker Diarization Is Not Accurate
+### 9.8 Xiaohongshu Download Failure
+
+Check:
+
+- Whether the Xiaohongshu share URL is complete and valid.
+- Whether the note is accessible to your current account.
+- Whether your network can access Xiaohongshu.
+- Whether `yt-dlp` is up to date.
+- Whether FFmpeg is installed.
+
+If login is required, try using a session from Chrome where you are already signed in:
+
+```bash
+asr-xhs "Xiaohongshu share URL" --cookies-from-browser chrome
+```
+
+You can also replace `chrome` with `safari`, `firefox`, `edge`, `brave`, or `chromium`. Browser cookies and login sessions are sensitive; do not share or upload them.
+
+If downloading still fails, the cause may be platform access policies, account permissions, or restrictions on the note itself. Platform policies can change, and successful downloading of every note is not guaranteed.
+
+### 9.9 Speaker Diarization Is Not Accurate
 
 Similar voices or poor recording quality may affect speaker identification.
 
 Transcription results may also contain punctuation or proper-name errors. You can use an AI assistant to proofread and improve the transcript.
 
-### 9.8 Transcription Failed or No TXT File Was Generated
+### 9.10 Transcription Failed or No TXT File Was Generated
 
 Check:
 
@@ -1448,13 +1698,15 @@ Check:
 | Installer | `Installation completed!` |
 | ASR command | `asr --help` works |
 | YouTube command | `asr-youtube --help` works |
+| Xiaohongshu command | `asr-xhs --help` works |
 | yt-dlp | Version information displayed |
 | API Key | Environment variable configured |
 | Local transcription test | TXT file generated successfully |
 | YouTube transcription test | TXT file generated successfully |
+| Xiaohongshu transcription test | MP3 and TXT files generated successfully |
 | Skill installation | `SKILL.md` exists |
 
-We recommend completing one successful local transcription and one successful YouTube transcription from the terminal before using the AI assistant integration.
+We recommend completing one successful local transcription, one YouTube transcription, and one Xiaohongshu transcription from the terminal before using the AI assistant integration.
 
 ## 11. Project Structure
 
@@ -1467,7 +1719,8 @@ audio-transcribe-skill/
 ├── LICENSE
 │
 ├── scripts/
-│   └── asr_youtube.py
+│   ├── asr_youtube.py
+│   └── asr_xhs.py
 │
 ├── skills/
 │   └── audio-transcribe-cli-mcp/
@@ -1482,6 +1735,7 @@ audio-transcribe-skill/
 | `README.md` | Project overview and user guide |
 | `install.sh` | One-click installation script |
 | `scripts/asr_youtube.py` | YouTube audio download and transcription program |
+| `scripts/asr_xhs.py` | Xiaohongshu video download and transcription program |
 | `SKILL.md` | AI assistant skill instructions |
 | `.gitignore` | Git ignore configuration |
 | `LICENSE` | Open-source license |
@@ -1500,7 +1754,7 @@ https://pypi.org/project/audio-transcribe-cli-mcp/
 
 The upstream project provides the underlying audio/video transcription CLI, MCP Server, and related functionality.
 
-This repository focuses on beginner-friendly installation instructions, YouTube transcription support, an installation script, and Agent Skill integration.
+This repository focuses on beginner-friendly installation instructions, YouTube and Xiaohongshu transcription support, an installation script, and Agent Skill integration.
 
 This project is released under the MIT License. Original copyright notices and license requirements from the upstream project must be preserved.
 
